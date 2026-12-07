@@ -612,6 +612,7 @@ where
 {
     type Session = V4l2Session<M>;
 
+    const SUPPORTS_ENUM_FMT: bool = true;
     fn enum_fmt(
         &mut self,
         session: &Self::Session,
@@ -621,10 +622,12 @@ where
         v4l2r::ioctl::enum_fmt(&session.device, queue, index).map_err(IntoErrno::into_errno)
     }
 
+    const SUPPORTS_G_FMT: bool = true;
     fn g_fmt(&mut self, session: &Self::Session, queue: QueueType) -> IoctlResult<v4l2_format> {
         v4l2r::ioctl::g_fmt(&session.device, queue).map_err(IntoErrno::into_errno)
     }
 
+    const SUPPORTS_S_FMT: bool = true;
     fn s_fmt(
         &mut self,
         session: &mut Self::Session,
@@ -634,6 +637,7 @@ where
         v4l2r::ioctl::s_fmt(&mut session.device, format).map_err(IntoErrno::into_errno)
     }
 
+    const SUPPORTS_REQBUFS: bool = true;
     fn reqbufs(
         &mut self,
         session: &mut Self::Session,
@@ -681,6 +685,7 @@ where
         Ok(reqbufs)
     }
 
+    const SUPPORTS_QUERYBUF: bool = true;
     fn querybuf(
         &mut self,
         session: &Self::Session,
@@ -697,6 +702,7 @@ where
             })
     }
 
+    const SUPPORTS_STREAMON: bool = true;
     fn streamon(&mut self, session: &mut Self::Session, queue: QueueType) -> IoctlResult<()> {
         v4l2r::ioctl::streamon(&session.device, queue).map_err(IntoErrno::into_errno)?;
 
@@ -720,6 +726,7 @@ where
         Ok(())
     }
 
+    const SUPPORTS_STREAMOFF: bool = true;
     fn streamoff(&mut self, session: &mut Self::Session, queue: QueueType) -> IoctlResult<()> {
         v4l2r::ioctl::streamoff(&session.device, queue).map_err(IntoErrno::into_errno)?;
 
@@ -747,6 +754,7 @@ where
         Ok(())
     }
 
+    const SUPPORTS_QBUF: bool = true;
     fn qbuf(
         &mut self,
         session: &mut Self::Session,
@@ -792,6 +800,7 @@ where
         Ok(out_buffer)
     }
 
+    const SUPPORTS_G_PARM: bool = true;
     fn g_parm(
         &mut self,
         session: &Self::Session,
@@ -800,6 +809,7 @@ where
         v4l2r::ioctl::g_parm(&session.device, queue).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_PARM: bool = true;
     fn s_parm(
         &mut self,
         session: &mut Self::Session,
@@ -808,28 +818,34 @@ where
         v4l2r::ioctl::s_parm(&session.device, parm).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_STD: bool = true;
     fn g_std(&mut self, session: &Self::Session) -> IoctlResult<v4l2_std_id> {
         v4l2r::ioctl::g_std(&session.device).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_STD: bool = true;
     fn s_std(&mut self, session: &mut Self::Session, std: v4l2_std_id) -> IoctlResult<()> {
         v4l2r::ioctl::s_std(&session.device, std).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_ENUMSTD: bool = true;
     fn enumstd(&mut self, session: &Self::Session, index: u32) -> IoctlResult<v4l2_standard> {
         v4l2r::ioctl::enumstd(&session.device, index).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_ENUMINPUT: bool = true;
     fn enuminput(&mut self, session: &Self::Session, index: u32) -> IoctlResult<v4l2_input> {
         v4l2r::ioctl::enuminput(&session.device, index as usize).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_CTRL: bool = true;
     fn g_ctrl(&mut self, session: &Self::Session, id: u32) -> IoctlResult<v4l2_control> {
         v4l2r::ioctl::g_ctrl(&session.device, id)
             .map(|value| v4l2_control { id, value })
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_CTRL: bool = true;
     fn s_ctrl(
         &mut self,
         session: &mut Self::Session,
@@ -841,10 +857,12 @@ where
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_TUNER: bool = true;
     fn g_tuner(&mut self, session: &Self::Session, index: u32) -> IoctlResult<v4l2_tuner> {
         v4l2r::ioctl::g_tuner(&session.device, index).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_TUNER: bool = true;
     fn s_tuner(
         &mut self,
         session: &mut Self::Session,
@@ -854,10 +872,12 @@ where
         v4l2r::ioctl::s_tuner(&session.device, index, mode).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_AUDIO: bool = true;
     fn g_audio(&mut self, session: &Self::Session) -> IoctlResult<v4l2_audio> {
         v4l2r::ioctl::g_audio(&session.device).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_AUDIO: bool = true;
     fn s_audio(
         &mut self,
         session: &mut Self::Session,
@@ -867,6 +887,7 @@ where
         v4l2r::ioctl::s_audio(&session.device, index, mode).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_QUERYCTRL: bool = true;
     fn queryctrl(
         &mut self,
         session: &Self::Session,
@@ -876,6 +897,7 @@ where
         v4l2r::ioctl::queryctrl(&session.device, id, flags).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_QUERYMENU: bool = true;
     fn querymenu(
         &mut self,
         session: &Self::Session,
@@ -885,46 +907,55 @@ where
         v4l2r::ioctl::querymenu(&session.device, id, index).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_INPUT: bool = true;
     fn g_input(&mut self, session: &Self::Session) -> IoctlResult<i32> {
         v4l2r::ioctl::g_input(&session.device)
             .map(|i| i as i32)
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_INPUT: bool = true;
     fn s_input(&mut self, session: &mut Self::Session, input: i32) -> IoctlResult<i32> {
         v4l2r::ioctl::s_input(&session.device, input as usize)
             .map(|i| i as i32)
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_OUTPUT: bool = true;
     fn g_output(&mut self, session: &Self::Session) -> IoctlResult<i32> {
         v4l2r::ioctl::g_output(&session.device)
             .map(|o| o as i32)
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_OUTPUT: bool = true;
     fn s_output(&mut self, session: &mut Self::Session, output: i32) -> IoctlResult<i32> {
         v4l2r::ioctl::s_output(&session.device, output as usize)
             .map(|()| output)
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_ENUMOUTPUT: bool = true;
     fn enumoutput(&mut self, session: &Self::Session, index: u32) -> IoctlResult<v4l2_output> {
         v4l2r::ioctl::enumoutput(&session.device, index as usize).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_AUDOUT: bool = true;
     fn g_audout(&mut self, session: &Self::Session) -> IoctlResult<v4l2_audioout> {
         v4l2r::ioctl::g_audout(&session.device).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_AUDOUT: bool = true;
     fn s_audout(&mut self, session: &mut Self::Session, index: u32) -> IoctlResult<()> {
         v4l2r::ioctl::s_audout(&session.device, index).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_MODULATOR: bool = true;
     fn g_modulator(&mut self, session: &Self::Session, index: u32) -> IoctlResult<v4l2_modulator> {
         v4l2r::ioctl::g_modulator(&session.device, index).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_MODULATOR: bool = true;
     fn s_modulator(
         &mut self,
         session: &mut Self::Session,
@@ -934,10 +965,12 @@ where
         v4l2r::ioctl::s_modulator(&session.device, index, flags).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_FREQUENCY: bool = true;
     fn g_frequency(&mut self, session: &Self::Session, tuner: u32) -> IoctlResult<v4l2_frequency> {
         v4l2r::ioctl::g_frequency(&session.device, tuner).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_FREQUENCY: bool = true;
     fn s_frequency(
         &mut self,
         session: &mut Self::Session,
@@ -949,10 +982,12 @@ where
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_QUERYSTD: bool = true;
     fn querystd(&mut self, session: &Self::Session) -> IoctlResult<v4l2_std_id> {
         v4l2r::ioctl::querystd::<v4l2_std_id>(&session.device).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_TRY_FMT: bool = true;
     fn try_fmt(
         &mut self,
         session: &Self::Session,
@@ -962,15 +997,18 @@ where
         v4l2r::ioctl::try_fmt::<_, v4l2_format>(&session.device, format).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_ENUMAUDIO: bool = true;
     fn enumaudio(&mut self, session: &Self::Session, index: u32) -> IoctlResult<v4l2_audio> {
         v4l2r::ioctl::enumaudio::<v4l2_audio>(&session.device, index).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_ENUMAUDOUT: bool = true;
     fn enumaudout(&mut self, session: &Self::Session, index: u32) -> IoctlResult<v4l2_audioout> {
         v4l2r::ioctl::enumaudout::<v4l2_audioout>(&session.device, index)
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_EXT_CTRLS: bool = true;
     fn g_ext_ctrls(
         &mut self,
         session: &Self::Session,
@@ -988,6 +1026,7 @@ where
         )
     }
 
+    const SUPPORTS_S_EXT_CTRLS: bool = true;
     fn s_ext_ctrls(
         &mut self,
         session: &mut Self::Session,
@@ -1005,6 +1044,7 @@ where
         )
     }
 
+    const SUPPORTS_TRY_EXT_CTRLS: bool = true;
     fn try_ext_ctrls(
         &mut self,
         session: &Self::Session,
@@ -1022,6 +1062,7 @@ where
         )
     }
 
+    const SUPPORTS_ENUM_FRAMESIZES: bool = true;
     fn enum_framesizes(
         &mut self,
         session: &Self::Session,
@@ -1032,6 +1073,7 @@ where
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_ENUM_FRAMEINTERVALS: bool = true;
     fn enum_frameintervals(
         &mut self,
         session: &Self::Session,
@@ -1050,10 +1092,12 @@ where
         .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_ENC_INDEX: bool = true;
     fn g_enc_index(&mut self, session: &Self::Session) -> IoctlResult<v4l2_enc_idx> {
         v4l2r::ioctl::g_enc_index(&session.device).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_ENCODER_CMD: bool = true;
     fn encoder_cmd(
         &mut self,
         session: &mut Self::Session,
@@ -1062,6 +1106,7 @@ where
         v4l2r::ioctl::encoder_cmd(&session.device, cmd).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_TRY_ENCODER_CMD: bool = true;
     fn try_encoder_cmd(
         &mut self,
         session: &Self::Session,
@@ -1070,6 +1115,7 @@ where
         v4l2r::ioctl::try_encoder_cmd(&session.device, cmd).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_DV_TIMINGS: bool = true;
     fn s_dv_timings(
         &mut self,
         session: &mut Self::Session,
@@ -1078,10 +1124,12 @@ where
         v4l2r::ioctl::s_dv_timings(&session.device, timings).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_G_DV_TIMINGS: bool = true;
     fn g_dv_timings(&mut self, session: &Self::Session) -> IoctlResult<v4l2_dv_timings> {
         v4l2r::ioctl::g_dv_timings(&session.device).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_SUBSCRIBE_EVENT: bool = true;
     fn subscribe_event(
         &mut self,
         session: &mut Self::Session,
@@ -1100,6 +1148,7 @@ where
         Ok(())
     }
 
+    const SUPPORTS_UNSUBSCRIBE_EVENT: bool = true;
     fn unsubscribe_event(
         &mut self,
         session: &mut Self::Session,
@@ -1115,6 +1164,7 @@ where
         .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_CREATE_BUFS: bool = true;
     fn create_bufs(
         &mut self,
         session: &mut Self::Session,
@@ -1139,6 +1189,7 @@ where
         Ok(create_bufs)
     }
 
+    const SUPPORTS_PREPARE_BUF: bool = true;
     fn prepare_buf(
         &mut self,
         session: &mut Self::Session,
@@ -1159,6 +1210,7 @@ where
             })
     }
 
+    const SUPPORTS_G_SELECTION: bool = true;
     fn g_selection(
         &mut self,
         session: &Self::Session,
@@ -1168,6 +1220,7 @@ where
         v4l2r::ioctl::g_selection(&session.device, sel_type, sel_target).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_S_SELECTION: bool = true;
     fn s_selection(
         &mut self,
         session: &mut Self::Session,
@@ -1180,6 +1233,7 @@ where
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_DECODER_CMD: bool = true;
     fn decoder_cmd(
         &mut self,
         session: &mut Self::Session,
@@ -1188,6 +1242,7 @@ where
         v4l2r::ioctl::decoder_cmd(&session.device, cmd).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_TRY_DECODER_CMD: bool = true;
     fn try_decoder_cmd(
         &mut self,
         session: &Self::Session,
@@ -1196,6 +1251,7 @@ where
         v4l2r::ioctl::try_decoder_cmd(&session.device, cmd).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_ENUM_DV_TIMINGS: bool = true;
     fn enum_dv_timings(
         &mut self,
         session: &Self::Session,
@@ -1204,14 +1260,17 @@ where
         v4l2r::ioctl::enum_dv_timings(&session.device, index).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_QUERY_DV_TIMINGS: bool = true;
     fn query_dv_timings(&mut self, session: &Self::Session) -> IoctlResult<v4l2_dv_timings> {
         v4l2r::ioctl::query_dv_timings(&session.device).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_DV_TIMINGS_CAP: bool = true;
     fn dv_timings_cap(&self, session: &Self::Session) -> IoctlResult<v4l2_dv_timings_cap> {
         v4l2r::ioctl::dv_timings_cap(&session.device).map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_ENUM_FREQ_BANDS: bool = true;
     fn enum_freq_bands(
         &self,
         session: &Self::Session,
@@ -1223,6 +1282,7 @@ where
             .map_err(|e| e.into_errno())
     }
 
+    const SUPPORTS_QUERY_EXT_CTRL: bool = true;
     fn query_ext_ctrl(
         &mut self,
         session: &Self::Session,
