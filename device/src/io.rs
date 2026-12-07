@@ -115,10 +115,14 @@ impl<T: VmediaType> LeWrapper<T> {
 }
 
 unsafe impl<T: VmediaType> Immutable for LeWrapper<T> {
+    // SAFETY: `LeWrapper<T>` is `#[repr(transparent)]` over `T`, and `VmediaType`'s safety contract
+    // requires `T` to contain no interior mutability (`UnsafeCell`).
     fn only_derive_is_allowed_to_implement_this_trait() {}
 }
 
 unsafe impl<T: VmediaType> IntoBytes for LeWrapper<T> {
+    // SAFETY: `LeWrapper<T>` is `#[repr(transparent)]` over `T`, and `VmediaType`'s safety contract
+    // requires `T` (and its little-endian representation) to have no uninitialized padding bytes.
     fn only_derive_is_allowed_to_implement_this_trait()
     where
         Self: Sized,
