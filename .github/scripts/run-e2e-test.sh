@@ -13,3 +13,6 @@ trap 'podman rm -f -t 0 "${CONTAINER}"' EXIT
 
 # Check that /dev/kvm is a character device and can be opened read/write.
 podman exec "${CONTAINER}" bash -c 'test -c /dev/kvm && exec 3<>/dev/kvm'
+
+# Check that the crosvm binary runs.
+podman exec "${CONTAINER}" crosvm version
