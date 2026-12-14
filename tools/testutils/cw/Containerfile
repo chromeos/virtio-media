@@ -4,4 +4,34 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get upgrade -y
 
+# Build crosvm from a pinned commit.
+FROM base AS crosvm-builder
+
+ARG CROSVM_COMMIT=110fa1d093dcd04e020333daf59c225b0ae1f0c3
+
+RUN apt-get install -y --no-install-recommends \
+  ca-certificates clang curl g++ gcc git libcap-dev libclang-dev \
+  libslirp-dev libwayland-dev make pkg-config protobuf-compiler python3 \
+  wayland-protocols
+
+ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo \
+  PATH=/usr/local/cargo/bin:$PATH
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path \
+  --profile minimal --default-toolchain none
+
+WORKDIR /crosvm
+RUN git init -q && \
+  git remote add origin https://github.com/google/crosvm.git && \
+  git fetch -q --depth 1 origin "${CROSVM_COMMIT}" && \
+  git checkout -q FETCH_HEAD && \
+  git submodule update -q --init --depth 1
+RUN cargo build --release --features media
+
+FROM base
+
+RUN apt-get install -y --no-install-recommends \
+  libcap2 libslirp0 libwayland-client0
+
+COPY --from=crosvm-builder /crosvm/target/release/crosvm /usr/local/bin/crosvm
+
 CMD [ "sleep", "infinity" ]
