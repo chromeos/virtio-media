@@ -1,4 +1,4 @@
-FROM mirror.gcr.io/library/debian:bookworm-20250811 AS base
+FROM mirror.gcr.io/library/debian:trixie-20261123 AS base
 
 ENV DEBIAN_FRONTEND=noninteractive
 
