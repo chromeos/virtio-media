@@ -92,9 +92,12 @@ impl Buffer {
             BufferState::Outgoing { sequence } => {
                 *self.v4l2_buffer.get_first_plane_mut().bytesused = BUFFER_SIZE;
                 self.v4l2_buffer.set_sequence(sequence);
+                // `tv_sec` / `tv_usec` can be `i32` on 32-bit targets (where `From<u32>`
+                // is unavailable) or `i64` on 64-bit targets.
+                #[allow(clippy::unnecessary_fallible_conversions)]
                 self.v4l2_buffer.set_timestamp(bindings::timeval {
-                    tv_sec: (sequence + 1) as bindings::__time_t / 1000,
-                    tv_usec: (sequence + 1) as bindings::__time_t % 1000,
+                    tv_sec: ((sequence + 1) / 1000).try_into().unwrap(),
+                    tv_usec: ((sequence + 1) % 1000).try_into().unwrap(),
                 });
                 flags -= BufferFlags::QUEUED;
             }
