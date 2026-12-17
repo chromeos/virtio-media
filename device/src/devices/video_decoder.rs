@@ -818,6 +818,7 @@ where
 {
     type Session = VideoDecoderSession<B::Session>;
 
+    const SUPPORTS_ENUM_FMT: bool = true;
     fn enum_fmt(
         &mut self,
         session: &Self::Session,
@@ -833,6 +834,7 @@ where
         .ok_or(libc::EINVAL)
     }
 
+    const SUPPORTS_ENUM_FRAMESIZES: bool = true;
     fn enum_framesizes(
         &mut self,
         _session: &Self::Session,
@@ -855,6 +857,7 @@ where
         })
     }
 
+    const SUPPORTS_G_FMT: bool = true;
     fn g_fmt(
         &mut self,
         session: &Self::Session,
@@ -872,6 +875,7 @@ where
         Ok(*v4l2_format)
     }
 
+    const SUPPORTS_TRY_FMT: bool = true;
     fn try_fmt(
         &mut self,
         session: &Self::Session,
@@ -884,6 +888,7 @@ where
         Ok(*v4l2_format)
     }
 
+    const SUPPORTS_S_FMT: bool = true;
     fn s_fmt(
         &mut self,
         session: &mut Self::Session,
@@ -913,6 +918,7 @@ where
         Ok(*v4l2_format)
     }
 
+    const SUPPORTS_REQBUFS: bool = true;
     fn reqbufs(
         &mut self,
         session: &mut Self::Session,
@@ -997,6 +1003,7 @@ where
         })
     }
 
+    const SUPPORTS_QUERYBUF: bool = true;
     fn querybuf(
         &mut self,
         session: &Self::Session,
@@ -1013,6 +1020,7 @@ where
         Ok(buffer.v4l2_buffer.clone())
     }
 
+    const SUPPORTS_SUBSCRIBE_EVENT: bool = true;
     fn subscribe_event(
         &mut self,
         session: &mut Self::Session,
@@ -1033,6 +1041,7 @@ where
     }
 
     // TODO: parse the event and use an enum value to signal ALL or single event?
+    const SUPPORTS_UNSUBSCRIBE_EVENT: bool = true;
     fn unsubscribe_event(
         &mut self,
         session: &mut Self::Session,
@@ -1057,6 +1066,7 @@ where
         }
     }
 
+    const SUPPORTS_STREAMON: bool = true;
     fn streamon(&mut self, session: &mut Self::Session, queue: QueueType) -> IoctlResult<()> {
         let buffers = match queue {
             QueueType::VideoOutputMplane => &session.input_buffers,
@@ -1087,6 +1097,7 @@ where
         session.try_send_pending_output_buffers()
     }
 
+    const SUPPORTS_STREAMOFF: bool = true;
     fn streamoff(&mut self, session: &mut Self::Session, queue: QueueType) -> IoctlResult<()> {
         let buffers = match queue.direction() {
             QueueDirection::Output => {
@@ -1115,6 +1126,7 @@ where
         Ok(())
     }
 
+    const SUPPORTS_G_SELECTION: bool = true;
     fn g_selection(
         &mut self,
         session: &Self::Session,
@@ -1143,6 +1155,7 @@ where
         }
     }
 
+    const SUPPORTS_S_SELECTION: bool = true;
     fn s_selection(
         &mut self,
         session: &mut Self::Session,
@@ -1176,6 +1189,7 @@ where
         self.g_selection(session, sel_type, sel_target)
     }
 
+    const SUPPORTS_QBUF: bool = true;
     fn qbuf(
         &mut self,
         session: &mut Self::Session,
@@ -1256,6 +1270,7 @@ where
         }
     }
 
+    const SUPPORTS_TRY_DECODER_CMD: bool = true;
     fn try_decoder_cmd(
         &mut self,
         session: &Self::Session,
@@ -1265,6 +1280,7 @@ where
         session.try_decoder_cmd(cmd).map(Into::into)
     }
 
+    const SUPPORTS_DECODER_CMD: bool = true;
     fn decoder_cmd(
         &mut self,
         session: &mut Self::Session,

@@ -327,6 +327,7 @@ where
 {
     type Session = SimpleCaptureDeviceSession;
 
+    const SUPPORTS_ENUM_FMT: bool = true;
     fn enum_fmt(
         &mut self,
         _session: &Self::Session,
@@ -343,6 +344,7 @@ where
         Ok(default_fmtdesc(queue))
     }
 
+    const SUPPORTS_G_FMT: bool = true;
     fn g_fmt(&mut self, _session: &Self::Session, queue: QueueType) -> IoctlResult<v4l2_format> {
         if queue != QueueType::VideoCapture {
             return Err(libc::EINVAL);
@@ -351,6 +353,7 @@ where
         Ok(default_fmt(queue))
     }
 
+    const SUPPORTS_S_FMT: bool = true;
     fn s_fmt(
         &mut self,
         _session: &mut Self::Session,
@@ -364,6 +367,7 @@ where
         Ok(default_fmt(queue))
     }
 
+    const SUPPORTS_TRY_FMT: bool = true;
     fn try_fmt(
         &mut self,
         _session: &Self::Session,
@@ -377,6 +381,7 @@ where
         Ok(default_fmt(queue))
     }
 
+    const SUPPORTS_G_PARM: bool = true;
     fn g_parm(
         &mut self,
         _session: &Self::Session,
@@ -402,6 +407,7 @@ where
         Ok(parm)
     }
 
+    const SUPPORTS_S_PARM: bool = true;
     fn s_parm(
         &mut self,
         _session: &mut Self::Session,
@@ -423,6 +429,7 @@ where
         Ok(parm)
     }
 
+    const SUPPORTS_REQBUFS: bool = true;
     fn reqbufs(
         &mut self,
         session: &mut Self::Session,
@@ -520,6 +527,7 @@ where
         })
     }
 
+    const SUPPORTS_QUERYBUF: bool = true;
     fn querybuf(
         &mut self,
         session: &Self::Session,
@@ -534,6 +542,7 @@ where
         Ok(buffer.v4l2_buffer.clone())
     }
 
+    const SUPPORTS_QBUF: bool = true;
     fn qbuf(
         &mut self,
         session: &mut Self::Session,
@@ -561,6 +570,7 @@ where
         Ok(buffer)
     }
 
+    const SUPPORTS_STREAMON: bool = true;
     fn streamon(&mut self, session: &mut Self::Session, queue: QueueType) -> IoctlResult<()> {
         if queue != QueueType::VideoCapture || session.buffers.is_empty() {
             return Err(libc::EINVAL);
@@ -572,6 +582,7 @@ where
         Ok(())
     }
 
+    const SUPPORTS_STREAMOFF: bool = true;
     fn streamoff(&mut self, session: &mut Self::Session, queue: QueueType) -> IoctlResult<()> {
         if queue != QueueType::VideoCapture {
             return Err(libc::EINVAL);
@@ -585,10 +596,12 @@ where
         Ok(())
     }
 
+    const SUPPORTS_G_INPUT: bool = true;
     fn g_input(&mut self, _session: &Self::Session) -> IoctlResult<i32> {
         Ok(0)
     }
 
+    const SUPPORTS_S_INPUT: bool = true;
     fn s_input(&mut self, _session: &mut Self::Session, input: i32) -> IoctlResult<i32> {
         if input != 0 {
             Err(libc::EINVAL)
@@ -597,6 +610,7 @@ where
         }
     }
 
+    const SUPPORTS_ENUMINPUT: bool = true;
     fn enuminput(
         &mut self,
         _session: &Self::Session,
@@ -608,6 +622,7 @@ where
         }
     }
 
+    const SUPPORTS_ENUM_FRAMESIZES: bool = true;
     fn enum_framesizes(
         &mut self,
         _session: &Self::Session,
@@ -635,6 +650,7 @@ where
         })
     }
 
+    const SUPPORTS_ENUM_FRAMEINTERVALS: bool = true;
     fn enum_frameintervals(
         &mut self,
         _session: &Self::Session,
