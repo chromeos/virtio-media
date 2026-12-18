@@ -24,7 +24,17 @@ use crate::SessionEvent;
 use crate::SgEntry;
 
 /// Trait for types that can be sent as part of the virtio-media protocol.
-pub trait VmediaType: Sized {
+/// Trait for types that can be sent as part of the virtio-media protocol.
+///
+/// # Safety
+///
+/// Implementors must uphold the safety invariants of [`zerocopy::FromBytes`],
+/// [`zerocopy::IntoBytes`], and [`zerocopy::Immutable`] for both `Self` and its little-endian
+/// [`LeWrapper<Self>`] representation:
+/// - Any bit pattern of `size_of::<Self>()` bytes must be a valid initialized value of `Self`.
+/// - Values of `Self` (and `LeWrapper<Self>`) must contain no uninitialized padding bytes.
+/// - `Self` must contain no interior mutability (`UnsafeCell`).
+pub unsafe trait VmediaType: Sized {
     fn to_le(self) -> LeWrapper<Self> {
         LeWrapper(self)
     }
@@ -33,55 +43,59 @@ pub trait VmediaType: Sized {
     }
 }
 
-impl VmediaType for () {}
-impl VmediaType for u32 {}
-impl VmediaType for i32 {}
+// SAFETY: All protocol and primitive types below are `FromBytes`, `IntoBytes`,
+// and `Immutable` (no interior mutability, no padding, valid for any bit pattern).
+unsafe impl VmediaType for () {}
+unsafe impl VmediaType for u32 {}
+unsafe impl VmediaType for i32 {}
 
-impl VmediaType for CmdHeader {}
-impl VmediaType for RespHeader {}
-impl VmediaType for OpenCmd {}
-impl VmediaType for OpenResp {}
-impl VmediaType for CloseCmd {}
-impl VmediaType for IoctlCmd {}
-impl VmediaType for SgEntry {}
-impl VmediaType for MmapCmd {}
-impl VmediaType for MmapResp {}
-impl VmediaType for MunmapCmd {}
-impl VmediaType for MunmapResp {}
-impl VmediaType for DequeueBufferEvent {}
-impl VmediaType for SessionEvent {}
-impl VmediaType for ErrorEvent {}
+unsafe impl VmediaType for CmdHeader {}
+unsafe impl VmediaType for RespHeader {}
+unsafe impl VmediaType for OpenCmd {}
+unsafe impl VmediaType for OpenResp {}
+unsafe impl VmediaType for CloseCmd {}
+unsafe impl VmediaType for IoctlCmd {}
+unsafe impl VmediaType for SgEntry {}
+unsafe impl VmediaType for MmapCmd {}
+unsafe impl VmediaType for MmapResp {}
+unsafe impl VmediaType for MunmapCmd {}
+unsafe impl VmediaType for MunmapResp {}
+unsafe impl VmediaType for DequeueBufferEvent {}
+unsafe impl VmediaType for SessionEvent {}
+unsafe impl VmediaType for ErrorEvent {}
 
-impl VmediaType for bindings::v4l2_buffer {}
-impl VmediaType for bindings::v4l2_standard {}
-impl VmediaType for bindings::v4l2_input {}
-impl VmediaType for bindings::v4l2_control {}
-impl VmediaType for bindings::v4l2_std_id {}
-impl VmediaType for bindings::v4l2_tuner {}
-impl VmediaType for bindings::v4l2_audio {}
-impl VmediaType for bindings::v4l2_plane {}
-impl VmediaType for bindings::v4l2_format {}
-impl VmediaType for bindings::v4l2_enc_idx {}
-impl VmediaType for bindings::v4l2_output {}
-impl VmediaType for bindings::v4l2_audioout {}
-impl VmediaType for bindings::v4l2_modulator {}
-impl VmediaType for bindings::v4l2_frequency {}
-impl VmediaType for bindings::v4l2_frmsizeenum {}
-impl VmediaType for bindings::v4l2_frmivalenum {}
-impl VmediaType for bindings::v4l2_encoder_cmd {}
-impl VmediaType for bindings::v4l2_decoder_cmd {}
-impl VmediaType for bindings::v4l2_dv_timings {}
-impl VmediaType for bindings::v4l2_event_subscription {}
-impl VmediaType for bindings::v4l2_create_buffers {}
-impl VmediaType for bindings::v4l2_selection {}
-impl VmediaType for bindings::v4l2_enum_dv_timings {}
-impl VmediaType for bindings::v4l2_dv_timings_cap {}
-impl VmediaType for bindings::v4l2_frequency_band {}
-impl VmediaType for bindings::v4l2_query_ext_ctrl {}
-impl VmediaType for bindings::v4l2_queryctrl {}
-impl VmediaType for bindings::v4l2_querymenu {}
-impl VmediaType for bindings::v4l2_ext_control {}
-impl VmediaType for bindings::v4l2_ext_controls {}
-impl VmediaType for bindings::v4l2_fmtdesc {}
-impl VmediaType for bindings::v4l2_requestbuffers {}
-impl VmediaType for bindings::v4l2_streamparm {}
+// SAFETY: All V4L2 C ABI types below are POD structs/unions with no interior
+// mutability and are valid for all bit patterns.
+unsafe impl VmediaType for bindings::v4l2_buffer {}
+unsafe impl VmediaType for bindings::v4l2_standard {}
+unsafe impl VmediaType for bindings::v4l2_input {}
+unsafe impl VmediaType for bindings::v4l2_control {}
+unsafe impl VmediaType for bindings::v4l2_std_id {}
+unsafe impl VmediaType for bindings::v4l2_tuner {}
+unsafe impl VmediaType for bindings::v4l2_audio {}
+unsafe impl VmediaType for bindings::v4l2_plane {}
+unsafe impl VmediaType for bindings::v4l2_format {}
+unsafe impl VmediaType for bindings::v4l2_enc_idx {}
+unsafe impl VmediaType for bindings::v4l2_output {}
+unsafe impl VmediaType for bindings::v4l2_audioout {}
+unsafe impl VmediaType for bindings::v4l2_modulator {}
+unsafe impl VmediaType for bindings::v4l2_frequency {}
+unsafe impl VmediaType for bindings::v4l2_frmsizeenum {}
+unsafe impl VmediaType for bindings::v4l2_frmivalenum {}
+unsafe impl VmediaType for bindings::v4l2_encoder_cmd {}
+unsafe impl VmediaType for bindings::v4l2_decoder_cmd {}
+unsafe impl VmediaType for bindings::v4l2_dv_timings {}
+unsafe impl VmediaType for bindings::v4l2_event_subscription {}
+unsafe impl VmediaType for bindings::v4l2_create_buffers {}
+unsafe impl VmediaType for bindings::v4l2_selection {}
+unsafe impl VmediaType for bindings::v4l2_enum_dv_timings {}
+unsafe impl VmediaType for bindings::v4l2_dv_timings_cap {}
+unsafe impl VmediaType for bindings::v4l2_frequency_band {}
+unsafe impl VmediaType for bindings::v4l2_query_ext_ctrl {}
+unsafe impl VmediaType for bindings::v4l2_queryctrl {}
+unsafe impl VmediaType for bindings::v4l2_querymenu {}
+unsafe impl VmediaType for bindings::v4l2_ext_control {}
+unsafe impl VmediaType for bindings::v4l2_ext_controls {}
+unsafe impl VmediaType for bindings::v4l2_fmtdesc {}
+unsafe impl VmediaType for bindings::v4l2_requestbuffers {}
+unsafe impl VmediaType for bindings::v4l2_streamparm {}
