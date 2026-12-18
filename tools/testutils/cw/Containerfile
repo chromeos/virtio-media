@@ -27,17 +27,27 @@ RUN git init -q && \
   git submodule update -q --init --depth 1
 RUN cargo build --release --features media
 
+# Build the guest kernel with the virtio-media driver built-in.
+FROM base AS kernel-builder
+
+ARG LINUX_VERSION=6.18.68
+
+RUN apt-get install -y --no-install-recommends \
+  bc bison ca-certificates curl flex gcc libelf-dev libssl-dev make xz-utils
+
+RUN --mount=source=.,target=/mnt,type=bind \
+  /mnt/tools/testutils/cw/build-virtio-media-kernel.sh "${LINUX_VERSION}" /mnt/driver /images/linux-virtio-media
+
 # Debian 13 image artifacts used in tests.
 FROM base AS debian13-artifacts
 
-# Provides kernel 6.12.121+deb13-amd64.
 ARG DEBIAN_CLOUD_IMAGE_VERSION=20261209-2687
 
 RUN apt-get install -y --no-install-recommends \
-  7zip ca-certificates curl e2fsprogs qemu-utils
+  ca-certificates curl qemu-utils
 
 RUN --mount=source=tools/testutils/cw,target=/mnt,type=bind \
-  /mnt/prepare-debian13-artifacts.sh "${DEBIAN_CLOUD_IMAGE_VERSION}" /images/debian13
+  /mnt/fetch-debian13-image.sh "${DEBIAN_CLOUD_IMAGE_VERSION}" /images/debian13
 
 FROM base
 
@@ -45,6 +55,7 @@ RUN apt-get install -y --no-install-recommends \
   libcap2 libslirp0 libwayland-client0
 
 COPY --from=crosvm-builder /crosvm/target/release/crosvm /usr/local/bin/crosvm
+COPY --from=kernel-builder /images/linux-virtio-media /images/linux-virtio-media
 COPY --from=debian13-artifacts /images/debian13 /images/debian13
 
 CMD [ "sleep", "infinity" ]
